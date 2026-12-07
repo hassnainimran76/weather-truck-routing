@@ -1,5 +1,7 @@
 # Weather-Aware Truck Routing (React + Django)
 
+**Live app:** https://weather-truck-routing-drab.vercel.app
+
 A truck driver enters origin, destination, departure time and load weight. The app finds
 three route options, checks the forecast at every checkpoint for the time the truck will
 actually be there, scores each checkpoint with the brief's weather and load rules, and
@@ -104,11 +106,16 @@ backend/planner/services/
   geocoding.py   Open-Meteo geocoding ("City, ST" or "lat,lon")
 frontend/src/
   App.jsx, components/TripForm, MapView, HeatLayer, HeatSlider, RouteCards
-render.yaml, build.sh  one Render web service: builds React, Django serves it
+vercel.json            Vercel services: frontend (Vite) + backend (Django), /api routed to Django
+render.yaml, build.sh  alternative single Render web service
 ```
 
-## Deploy (Render)
+## Deploy
 
-`render.yaml` defines one free web service: `bash build.sh` installs Python packages, builds the
-React app and collects static files; gunicorn serves Django, which serves the API and the built
-frontend (WhiteNoise).
+**Vercel (live):** `vercel.json` defines two services in one project: `frontend/` built with Vite and
+served as static files, and `backend/` running Django (`config.wsgi:application`) as a Python
+function. Requests to `/api/*` go to Django, everything else to the React app. Deploy with
+`npx vercel deploy --prod`.
+
+**Render (alternative):** `render.yaml` + `build.sh` build the React app and let Django serve it
+with WhiteNoise from a single gunicorn web service.
